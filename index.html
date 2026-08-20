@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danger School and College - Result Portal</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- html2canvas and jsPDF for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- Inline CSS -->
+    <style>
+        :root {
+            --primary-green: #118c4f;
+            --primary-hover: #0d7340;
+            --light-bg: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-dark: #2c3e50;
+            --text-light: #5a6c7d;
+            --border-color: #e1e8ed;
+            --highlight-green: #d4edda;
+            --highlight-green-text: #155724;
+            --highlight-red: #f8d7da;
+            --highlight-red-text: #721c24;
+            --shadow: 0 4px 6px rgba(0,0,0,0.05);
+            --radius: 8px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-dark);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background-color: var(--card-bg);
+            border-bottom: 2px solid var(--primary-green);
+            box-shadow: var(--shadow);
+            padding: 1.5rem 1rem;
+        }
+
+        .header-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+        }
+
+        .header-text h1 {
+            font-size: 1.7rem;
+            color: #8b0000;
+            margin-bottom: 0.25rem;
+            font-weight: 700;
+        }
+
+        .header-text p {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        .logo-left img {
+            max-width: 80px;
+            height: auto;
+        }
+        
+        .logo-right img {
+            max-width: 140px;
+            height: auto;
+            mix-blend-mode: multiply;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            max-width: 1100px;
+            width: 100%;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* Cards General */
+        .search-card, .student-profile-card, .summary-card, .grade-sheet-card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Search Section */
+        .search-card {
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto 2rem auto;
+        }
+
+        .search-card h2 {
+            color: var(--primary-green);
+            margin-bottom: 0.5rem;
+        }
+
+        .search-form {
+            margin-top: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .input-group label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .input-group input {
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary-green);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-green);
+            color: #fff;
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .btn-primary:hover { background-color: var(--primary-hover); }
+
+        .btn-secondary {
+            background-color: var(--text-dark);
+            color: #fff;
+        }
+        .btn-secondary:hover { background-color: #1a252f; }
+
+        /* States */
+        .hidden { display: none !important; }
+
+        .state-message {
+            text-align: center;
+            padding: 2rem;
+            font-size: 1.1rem;
+            color: var(--text-light);
+        }
+        .error { color: var(--highlight-red-text); }
+        .error h3 { margin-bottom: 0.5rem; }
+
+        /* Result Layout */
+        .action-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .result-content {
+            background: #fff;
+            padding: 1rem;
+        }
+
+        .top-result-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* Profile Card */
+        .student-profile-card {
+            text-align: center;
+            padding: 1.5rem;
+        }
+
+        .student-details-list {
+            list-style: none;
+            text-align: left;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .student-details-list li {
+            padding: 0.3rem 0;
+            border-bottom: 1px dashed var(--border-color);
+        }
+
+        /* Summary Table */
+        .summary-table, .grade-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .summary-table td {
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            font-size: 0.95rem;
+        }
+
+        .summary-table td:first-child {
+            font-weight: 600;
+            background-color: #f9fbfc;
+            width: 35%;
+        }
+
+        .highlight-result.passed {
+            background-color: var(--highlight-green);
+            color: var(--highlight-green-text);
+            font-weight: bold;
+        }
+        .highlight-result.failed {
+            background-color: var(--highlight-red);
+            color: var(--highlight-red-text);
+            font-weight: bold;
+        }
+
+        /* Grade Table */
+        .table-responsive { overflow-x: auto; }
+
+        .grade-table th, .grade-table td {
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .grade-table th {
+            background-color: var(--primary-green);
+            color: #fff;
+            font-weight: 500;
+        }
+        .grade-table td:nth-child(2) { text-align: left; }
+
+        /* Footer */
+        .footer {
+            background-color: var(--text-dark);
+            color: #fff;
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: auto;
+        }
+        .footer p { font-size: 0.9rem; opacity: 0.8; }
+
+        /* Responsive Media Queries */
+        @media (max-width: 768px) {
+            .header-container { flex-direction: column; gap: 1rem; }
+            .top-result-grid { grid-template-columns: 1fr; }
+            .logo-left img { max-width: 60px; }
+            .logo-right img { max-width: 110px; }
+            .header-text h1 { font-size: 1.4rem; }
+        }
+
+        @media (max-width: 480px) {
+            .search-card, .student-profile-card, .summary-card, .grade-sheet-card { padding: 1rem; }
+            .btn, .input-group input { width: 100%; max-width: 100%; }
+            .action-buttons { flex-direction: column; }
+            .summary-table td, .grade-table th, .grade-table td { padding: 0.5rem; font-size: 0.85rem; }
+        }
+
+        /* Print CSS */
+        @media print {
+            body { background-color: #fff; }
+            .no-print, .search-section, .header, .footer { display: none !important; }
+            .main-content { margin: 0; padding: 0; max-width: 100%; }
+            .result-container { display: block; box-shadow: none; border: none; }
+            .search-card, .student-profile-card, .summary-card, .grade-sheet-card {
+                box-shadow: none; border: 1px solid #ddd; padding: 1rem; page-break-inside: avoid;
+            }
+            .top-result-grid { display: flex; gap: 1rem; }
+            .student-profile-card { width: 35%; }
+            .summary-card { width: 65%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="header-container">
+            <div class="logo-left">
+                <!-- Using an SVG placeholder for Govt logo -->
+                <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI3MCIgaGVpZ2h0PSI3MCIgdmlld0JveD0iMCAwIDcwIDcwIj48Y2lyY2xlIGN4PSIzNSIgY3k9IjM1IiByPSIzNSIgZmlsbD0iI2VlZSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiIgZm9udC1zaXplPSIxMCIgZmlsbD0iI2FhYSIgZHk9Ii4zZW0iIHRleHQtYW5jaG9yPSJtaWRkbGUiPkdvdnQ8L3RleHQ+PC9zdmc+" alt="Govt Logo">
+            </div>
+            <div class="header-text">
+                <h1>Danger School and College</h1>
+                <p>Rangpur, Dhaka, Bangladesh</p>
+                <p>Founded in 2025</p>
+            </div>
+            <div class="logo-right">
+                <img src="image_f2d4bd.jpg" alt="Danger School and College Logo">
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <!-- Search Section -->
+        <section class="search-section" id="search-section">
+            <div class="search-card">
+                <h2>Check Your Result</h2>
+                <p>Enter your roll number to view your examination result.</p>
+                <div class="search-form">
+                    <div class="input-group">
+                        <label for="roll-input">Roll Number:</label>
+                        <input type="text" id="roll-input" placeholder="Enter Roll Number (e.g., 101)" autocomplete="off">
+                    </div>
+                    <button id="search-btn" class="btn btn-primary">Search Result</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Status Messages -->
+        <div id="loading-state" class="state-message hidden">Searching result...</div>
+        <div id="error-state" class="state-message error hidden">
+            <h3>Result Not Found</h3>
+            <p id="error-text">Please check the roll number and try again.</p>
+        </div>
+
+        <!-- Result Container -->
+        <section id="result-container" class="result-container hidden">
+            <!-- Action Buttons -->
+            <div class="action-buttons no-print">
+                <button id="print-btn" class="btn btn-secondary">Print Result</button>
+                <button id="download-btn" class="btn btn-secondary">Download Result</button>
+            </div>
+
+            <!-- Content to Print/Download -->
+            <div id="result-content" class="result-content">
+                
+                <!-- Student Info & Summary Grid -->
+                <div class="top-result-grid">
+                    <!-- Student Profile -->
+                    <div class="student-profile-card">
+                        <h3 id="student-name-title">Name</h3>
+                        <ul class="student-details-list">
+                            <li><strong>Name:</strong> <span id="info-name"></span></li>
+                            <li><strong>Class:</strong> <span id="info-class"></span></li>
+                            <li><strong>Roll No:</strong> <span id="info-roll"></span></li>
+                            <li><strong>Regi No:</strong> <span id="info-reg"></span></li>
+                            <li><strong>Exam:</strong> <span id="info-exam"></span></li>
+                        </ul>
+                    </div>
+
+                    <!-- Result Summary Table -->
+                    <div class="summary-card">
+                        <h3>Result Summary</h3>
+                        <table class="summary-table">
+                            <tbody>
+                                <tr><td>Roll No</td><td id="sum-roll"></td></tr>
+                                <tr><td>Regi No</td><td id="sum-reg"></td></tr>
+                                <tr><td>Name</td><td id="sum-name"></td></tr>
+                                <tr><td>Class</td><td id="sum-class"></td></tr>
+                                <tr><td>Address</td><td id="sum-address">—</td></tr>
+                                <tr><td>Result</td><td id="sum-result" class="highlight-result"></td></tr>
+                                <tr><td>Year</td><td id="sum-year"></td></tr>
+                                <tr><td>Overall GPA</td><td id="sum-gpa"></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Grade Sheet -->
+                <div class="grade-sheet-card">
+                    <h3>Grade Sheet</h3>
+                    <div class="table-responsive">
+                        <table class="grade-table">
+                            <thead>
+                                <tr>
+                                    <th>No.</th>
+                                    <th>Subject</th>
+                                    <th>Marks</th>
+                                    <th>GPA Point</th>
+                                    <th>Grade</th>
+                                </tr>
+                            </thead>
+                            <tbody id="grade-tbody">
+                                <!-- Populated by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer no-print">
+        <p>Student Result Publishing Portal</p>
+        <p>&copy; 2026 Danger School and College. All Rights Reserved.</p>
+    </footer>
+
+    <!-- Inline JavaScript -->
+    <script>
+        // --- DATA SECTION: Maintained Data from Source ---
+        const results = [
+    {
+        "rollNo": "101",
+        "regNo": "2024001",
+        "name": "Liam Smith",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 5.0,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 88, "gpa": 5.0, "grade": "A+" },
+            { "no": 2, "subject": "English", "marks": 92, "gpa": 5.0, "grade": "A+" },
+            { "no": 3, "subject": "Math", "marks": 95, "gpa": 5.0, "grade": "A+" },
+            { "no": 4, "subject": "Physics", "marks": 85, "gpa": 5.0, "grade": "A+" },
+            { "no": 5, "subject": "Chemistry", "marks": 90, "gpa": 5.0, "grade": "A+" }
+        ]
+    },
+    {
+        "rollNo": "102",
+        "regNo": "2024002",
+        "name": "Olivia Johnson",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 4.8,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 82, "gpa": 5.0, "grade": "A+" },
+            { "no": 2, "subject": "English", "marks": 78, "gpa": 4.0, "grade": "A" },
+            { "no": 3, "subject": "Math", "marks": 88, "gpa": 5.0, "grade": "A+" },
+            { "no": 4, "subject": "Physics", "marks": 84, "gpa": 5.0, "grade": "A+" },
+            { "no": 5, "subject": "Chemistry", "marks": 80, "gpa": 5.0, "grade": "A+" }
+        ]
+    },
+    {
+        "rollNo": "103",
+        "regNo": "2024003",
+        "name": "Noah Williams",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 3.7,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 65, "gpa": 3.5, "grade": "A-" },
+            { "no": 2, "subject": "English", "marks": 72, "gpa": 4.0, "grade": "A" },
+            { "no": 3, "subject": "Math", "marks": 68, "gpa": 3.5, "grade": "A-" },
+            { "no": 4, "subject": "Physics", "marks": 61, "gpa": 3.5, "grade": "A-" },
+            { "no": 5, "subject": "Chemistry", "marks": 70, "gpa": 4.0, "grade": "A" }
+        ]
+    },
+    {
+        "rollNo": "104",
+        "regNo": "2024004",
+        "name": "Emma Brown",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 5.0,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 91, "gpa": 5.0, "grade": "A+" },
+            { "no": 2, "subject": "English", "marks": 85, "gpa": 5.0, "grade": "A+" },
+            { "no": 3, "subject": "Math", "marks": 89, "gpa": 5.0, "grade": "A+" },
+            { "no": 4, "subject": "Physics", "marks": 94, "gpa": 5.0, "grade": "A+" },
+            { "no": 5, "subject": "Chemistry", "marks": 88, "gpa": 5.0, "grade": "A+" }
+        ]
+    },
+    {
+        "rollNo": "105",
+        "regNo": "2024005",
+        "name": "Oliver Jones",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 3.1,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 52, "gpa": 3.0, "grade": "B" },
+            { "no": 2, "subject": "English", "marks": 58, "gpa": 3.0, "grade": "B" },
+            { "no": 3, "subject": "Math", "marks": 55, "gpa": 3.0, "grade": "B" },
+            { "no": 4, "subject": "Physics", "marks": 62, "gpa": 3.5, "grade": "A-" },
+            { "no": 5, "subject": "Chemistry", "marks": 50, "gpa": 3.0, "grade": "B" }
+        ]
+    },
+    {
+        "rollNo": "106",
+        "regNo": "2024006",
+        "name": "Ava Garcia",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 4.4,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 78, "gpa": 4.0, "grade": "A" },
+            { "no": 2, "subject": "English", "marks": 81, "gpa": 5.0, "grade": "A+" },
+            { "no": 3, "subject": "Math", "marks": 84, "gpa": 5.0, "grade": "A+" },
+            { "no": 4, "subject": "Physics", "marks": 76, "gpa": 4.0, "grade": "A" },
+            { "no": 5, "subject": "Chemistry", "marks": 79, "gpa": 4.0, "grade": "A" }
+        ]
+    },
+    {
+        "rollNo": "107",
+        "regNo": "2024007",
+        "name": "Elijah Miller",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 3.6,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 64, "gpa": 3.5, "grade": "A-" },
+            { "no": 2, "subject": "English", "marks": 69, "gpa": 3.5, "grade": "A-" },
+            { "no": 3, "subject": "Math", "marks": 72, "gpa": 4.0, "grade": "A" },
+            { "no": 4, "subject": "Physics", "marks": 66, "gpa": 3.5, "grade": "A-" },
+            { "no": 5, "subject": "Chemistry", "marks": 68, "gpa": 3.5, "grade": "A-" }
+        ]
+    },
+    {
+        "rollNo": "108",
+        "regNo": "2024008",
+        "name": "Sophia Davis",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 5.0,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 95, "gpa": 5.0, "grade": "A+" },
+            { "no": 2, "subject": "English", "marks": 96, "gpa": 5.0, "grade": "A+" },
+            { "no": 3, "subject": "Math", "marks": 98, "gpa": 5.0, "grade": "A+" },
+            { "no": 4, "subject": "Physics", "marks": 92, "gpa": 5.0, "grade": "A+" },
+            { "no": 5, "subject": "Chemistry", "marks": 94, "gpa": 5.0, "grade": "A+" }
+        ]
+    },
+    {
+        "rollNo": "109",
+        "regNo": "2024009",
+        "name": "James Rodriguez",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 3.2,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 58, "gpa": 3.0, "grade": "B" },
+            { "no": 2, "subject": "English", "marks": 62, "gpa": 3.5, "grade": "A-" },
+            { "no": 3, "subject": "Math", "marks": 54, "gpa": 3.0, "grade": "B" },
+            { "no": 4, "subject": "Physics", "marks": 59, "gpa": 3.0, "grade": "B" },
+            { "no": 5, "subject": "Chemistry", "marks": 61, "gpa": 3.5, "grade": "A-" }
+        ]
+    },
+    {
+        "rollNo": "110",
+        "regNo": "2024010",
+        "name": "Amelia Martinez",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 4.2,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 74, "gpa": 4.0, "grade": "A" },
+            { "no": 2, "subject": "English", "marks": 77, "gpa": 4.0, "grade": "A" },
+            { "no": 3, "subject": "Math", "marks": 81, "gpa": 5.0, "grade": "A+" },
+            { "no": 4, "subject": "Physics", "marks": 75, "gpa": 4.0, "grade": "A" },
+            { "no": 5, "subject": "Chemistry", "marks": 78, "gpa": 4.0, "grade": "A" }
+        ]
+    },
+    {
+        "rollNo": "111",
+        "regNo": "2024011",
+        "name": "Benjamin Hernandez",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 5.0,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 86, "gpa": 5.0, "grade": "A+" },
+            { "no": 2, "subject": "English", "marks": 89, "gpa": 5.0, "grade": "A+" },
+            { "no": 3, "subject": "Math", "marks": 92, "gpa": 5.0, "grade": "A+" },
+            { "no": 4, "subject": "Physics", "marks": 84, "gpa": 5.0, "grade": "A+" },
+            { "no": 5, "subject": "Chemistry", "marks": 88, "gpa": 5.0, "grade": "A+" }
+        ]
+    },
+    {
+        "rollNo": "112",
+        "regNo": "2024012",
+        "name": "Isabella Lopez",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 3.5,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 62, "gpa": 3.5, "grade": "A-" },
+            { "no": 2, "subject": "English", "marks": 65, "gpa": 3.5, "grade": "A-" },
+            { "no": 3, "subject": "Math", "marks": 60, "gpa": 3.5, "grade": "A-" },
+            { "no": 4, "subject": "Physics", "marks": 68, "gpa": 3.5, "grade": "A-" },
+            { "no": 5, "subject": "Chemistry", "marks": 64, "gpa": 3.5, "grade": "A-" }
+        ]
+    },
+    {
+        "rollNo": "113",
+        "regNo": "2024013",
+        "name": "Lucas Gonzalez",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 5.0,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 83, "gpa": 5.0, "grade": "A+" },
+            { "no": 2, "subject": "English", "marks": 85, "gpa": 5.0, "grade": "A+" },
+            { "no": 3, "subject": "Math", "marks": 88, "gpa": 5.0, "grade": "A+" },
+            { "no": 4, "subject": "Physics", "marks": 81, "gpa": 5.0, "grade": "A+" },
+            { "no": 5, "subject": "Chemistry", "marks": 86, "gpa": 5.0, "grade": "A+" }
+        ]
+    },
+    {
+        "rollNo": "114",
+        "regNo": "2024014",
+        "name": "Mia Wilson",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 3.8,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 68, "gpa": 3.5, "grade": "A-" },
+            { "no": 2, "subject": "English", "marks": 71, "gpa": 4.0, "grade": "A" },
+            { "no": 3, "subject": "Math", "marks": 66, "gpa": 3.5, "grade": "A-" },
+            { "no": 4, "subject": "Physics", "marks": 74, "gpa": 4.0, "grade": "A" },
+            { "no": 5, "subject": "Chemistry", "marks": 70, "gpa": 4.0, "grade": "A" }
+        ]
+    },
+    {
+        "rollNo": "115",
+        "regNo": "2024015",
+        "name": "Henry Anderson",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 2.6,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 48, "gpa": 2.0, "grade": "C" },
+            { "no": 2, "subject": "English", "marks": 52, "gpa": 3.0, "grade": "B" },
+            { "no": 3, "subject": "Math", "marks": 56, "gpa": 3.0, "grade": "B" },
+            { "no": 4, "subject": "Physics", "marks": 50, "gpa": 3.0, "grade": "B" },
+            { "no": 5, "subject": "Chemistry", "marks": 45, "gpa": 2.0, "grade": "C" }
+        ]
+    },
+    {
+        "rollNo": "116",
+        "regNo": "2024016",
+        "name": "Evelyn Thomas",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 5.0,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 92, "gpa": 5.0, "grade": "A+" },
+            { "no": 2, "subject": "English", "marks": 90, "gpa": 5.0, "grade": "A+" },
+            { "no": 3, "subject": "Math", "marks": 94, "gpa": 5.0, "grade": "A+" },
+            { "no": 4, "subject": "Physics", "marks": 89, "gpa": 5.0, "grade": "A+" },
+            { "no": 5, "subject": "Chemistry", "marks": 91, "gpa": 5.0, "grade": "A+" }
+        ]
+    },
+    {
+        "rollNo": "117",
+        "regNo": "2024017",
+        "name": "Alexander Taylor",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 4.0,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 71, "gpa": 4.0, "grade": "A" },
+            { "no": 2, "subject": "English", "marks": 75, "gpa": 4.0, "grade": "A" },
+            { "no": 3, "subject": "Math", "marks": 78, "gpa": 4.0, "grade": "A" },
+            { "no": 4, "subject": "Physics", "marks": 72, "gpa": 4.0, "grade": "A" },
+            { "no": 5, "subject": "Chemistry", "marks": 74, "gpa": 4.0, "grade": "A" }
+        ]
+    },
+    {
+        "rollNo": "118",
+        "regNo": "2024018",
+        "name": "Harper Moore",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 3.5,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 63, "gpa": 3.5, "grade": "A-" },
+            { "no": 2, "subject": "English", "marks": 67, "gpa": 3.5, "grade": "A-" },
+            { "no": 3, "subject": "Math", "marks": 65, "gpa": 3.5, "grade": "A-" },
+            { "no": 4, "subject": "Physics", "marks": 62, "gpa": 3.5, "grade": "A-" },
+            { "no": 5, "subject": "Chemistry", "marks": 66, "gpa": 3.5, "grade": "A-" }
+        ]
+    },
+    {
+        "rollNo": "119",
+        "regNo": "2024019",
+        "name": "Jackson Jackson",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 4.8,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 79, "gpa": 4.0, "grade": "A" },
+            { "no": 2, "subject": "English", "marks": 82, "gpa": 5.0, "grade": "A+" },
+            { "no": 3, "subject": "Math", "marks": 85, "gpa": 5.0, "grade": "A+" },
+            { "no": 4, "subject": "Physics", "marks": 80, "gpa": 5.0, "grade": "A+" },
+            { "no": 5, "subject": "Chemistry", "marks": 83, "gpa": 5.0, "grade": "A+" }
+        ]
+    },
+    {
+        "rollNo": "120",
+        "regNo": "2024020",
+        "name": "Camila Martin",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 5.0,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 89, "gpa": 5.0, "grade": "A+" },
+            { "no": 2, "subject": "English", "marks": 93, "gpa": 5.0, "grade": "A+" },
+            { "no": 3, "subject": "Math", "marks": 91, "gpa": 5.0, "grade": "A+" },
+            { "no": 4, "subject": "Physics", "marks": 87, "gpa": 5.0, "grade": "A+" },
+            { "no": 5, "subject": "Chemistry", "marks": 90, "gpa": 5.0, "grade": "A+" }
+        ]
+    },
+    {
+        "rollNo": "121",
+        "regNo": "2024021",
+        "name": "Sebastian Lee",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 2.2,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 42, "gpa": 2.0, "grade": "C" },
+            { "no": 2, "subject": "English", "marks": 49, "gpa": 2.0, "grade": "C" },
+            { "no": 3, "subject": "Math", "marks": 45, "gpa": 2.0, "grade": "C" },
+            { "no": 4, "subject": "Physics", "marks": 51, "gpa": 3.0, "grade": "B" },
+            { "no": 5, "subject": "Chemistry", "marks": 46, "gpa": 2.0, "grade": "C" }
+        ]
+    },
+    {
+        "rollNo": "122",
+        "regNo": "2024022",
+        "name": "Gianna Perez",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 5.0,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 81, "gpa": 5.0, "grade": "A+" },
+            { "no": 2, "subject": "English", "marks": 84, "gpa": 5.0, "grade": "A+" },
+            { "no": 3, "subject": "Math", "marks": 80, "gpa": 5.0, "grade": "A+" },
+            { "no": 4, "subject": "Physics", "marks": 83, "gpa": 5.0, "grade": "A+" },
+            { "no": 5, "subject": "Chemistry", "marks": 85, "gpa": 5.0, "grade": "A+" }
+        ]
+    },
+    {
+        "rollNo": "123",
+        "regNo": "2024023",
+        "name": "Ethan Thompson",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 3.5,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 60, "gpa": 3.5, "grade": "A-" },
+            { "no": 2, "subject": "English", "marks": 64, "gpa": 3.5, "grade": "A-" },
+            { "no": 3, "subject": "Math", "marks": 62, "gpa": 3.5, "grade": "A-" },
+            { "no": 4, "subject": "Physics", "marks": 66, "gpa": 3.5, "grade": "A-" },
+            { "no": 5, "subject": "Chemistry", "marks": 61, "gpa": 3.5, "grade": "A-" }
+        ]
+    },
+    {
+        "rollNo": "124",
+        "regNo": "2024024",
+        "name": "Abigail White",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 5.0,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 96, "gpa": 5.0, "grade": "A+" },
+            { "no": 2, "subject": "English", "marks": 94, "gpa": 5.0, "grade": "A+" },
+            { "no": 3, "subject": "Math", "marks": 97, "gpa": 5.0, "grade": "A+" },
+            { "no": 4, "subject": "Physics", "marks": 95, "gpa": 5.0, "grade": "A+" },
+            { "no": 5, "subject": "Chemistry", "marks": 93, "gpa": 5.0, "grade": "A+" }
+        ]
+    },
+    {
+        "rollNo": "125",
+        "regNo": "2024025",
+        "name": "Michael Harris",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 4.0,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 73, "gpa": 4.0, "grade": "A" },
+            { "no": 2, "subject": "English", "marks": 70, "gpa": 4.0, "grade": "A" },
+            { "no": 3, "subject": "Math", "marks": 76, "gpa": 4.0, "grade": "A" },
+            { "no": 4, "subject": "Physics", "marks": 72, "gpa": 4.0, "grade": "A" },
+            { "no": 5, "subject": "Chemistry", "marks": 75, "gpa": 4.0, "grade": "A" }
+        ]
+    },
+    {
+        "rollNo": "126",
+        "regNo": "2024026",
+        "name": "Ella Sanchez",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 3.1,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 55, "gpa": 3.0, "grade": "B" },
+            { "no": 2, "subject": "English", "marks": 59, "gpa": 3.0, "grade": "B" },
+            { "no": 3, "subject": "Math", "marks": 58, "gpa": 3.0, "grade": "B" },
+            { "no": 4, "subject": "Physics", "marks": 62, "gpa": 3.5, "grade": "A-" },
+            { "no": 5, "subject": "Chemistry", "marks": 56, "gpa": 3.0, "grade": "B" }
+        ]
+    },
+    {
+        "rollNo": "127",
+        "regNo": "2024027",
+        "name": "Daniel Clark",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 5.0,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 85, "gpa": 5.0, "grade": "A+" },
+            { "no": 2, "subject": "English", "marks": 88, "gpa": 5.0, "grade": "A+" },
+            { "no": 3, "subject": "Math", "marks": 87, "gpa": 5.0, "grade": "A+" },
+            { "no": 4, "subject": "Physics", "marks": 84, "gpa": 5.0, "grade": "A+" },
+            { "no": 5, "subject": "Chemistry", "marks": 86, "gpa": 5.0, "grade": "A+" }
+        ]
+    },
+    {
+        "rollNo": "128",
+        "regNo": "2024028",
+        "name": "Elizabeth Ramirez",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 4.0,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 76, "gpa": 4.0, "grade": "A" },
+            { "no": 2, "subject": "English", "marks": 79, "gpa": 4.0, "grade": "A" },
+            { "no": 3, "subject": "Math", "marks": 74, "gpa": 4.0, "grade": "A" },
+            { "no": 4, "subject": "Physics", "marks": 78, "gpa": 4.0, "grade": "A" },
+            { "no": 5, "subject": "Chemistry", "marks": 77, "gpa": 4.0, "grade": "A" }
+        ]
+    },
+    {
+        "rollNo": "129",
+        "regNo": "2024029",
+        "name": "Aiden Lewis",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 1.6,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 38, "gpa": 1.0, "grade": "D" },
+            { "no": 2, "subject": "English", "marks": 41, "gpa": 2.0, "grade": "C" },
+            { "no": 3, "subject": "Math", "marks": 45, "gpa": 2.0, "grade": "C" },
+            { "no": 4, "subject": "Physics", "marks": 36, "gpa": 1.0, "grade": "D" },
+            { "no": 5, "subject": "Chemistry", "marks": 40, "gpa": 2.0, "grade": "C" }
+        ]
+    },
+    {
+        "rollNo": "130",
+        "regNo": "2024030",
+        "name": "Sofia Robinson",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 5.0,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 93, "gpa": 5.0, "grade": "A+" },
+            { "no": 2, "subject": "English", "marks": 91, "gpa": 5.0, "grade": "A+" },
+            { "no": 3, "subject": "Math", "marks": 95, "gpa": 5.0, "grade": "A+" },
+            { "no": 4, "subject": "Physics", "marks": 92, "gpa": 5.0, "grade": "A+" },
+            { "no": 5, "subject": "Chemistry", "marks": 94, "gpa": 5.0, "grade": "A+" }
+        ]
+    },
+    {
+        "rollNo": "131",
+        "regNo": "2024031",
+        "name": "William Clark",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 4.4,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 77, "gpa": 4.0, "grade": "A" },
+            { "no": 2, "subject": "English", "marks": 79, "gpa": 4.0, "grade": "A" },
+            { "no": 3, "subject": "Math", "marks": 82, "gpa": 5.0, "grade": "A+" },
+            { "no": 4, "subject": "Physics", "marks": 83, "gpa": 5.0, "grade": "A+" },
+            { "no": 5, "subject": "Chemistry", "marks": 80, "gpa": 5.0, "grade": "A+" }
+        ]
+    },
+    {
+        "rollNo": "132",
+        "regNo": "2024032",
+        "name": "Avery Lewis",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 3.0,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 54, "gpa": 3.0, "grade": "B" },
+            { "no": 2, "subject": "English", "marks": 57, "gpa": 3.0, "grade": "B" },
+            { "no": 3, "subject": "Math", "marks": 53, "gpa": 3.0, "grade": "B" },
+            { "no": 4, "subject": "Physics", "marks": 55, "gpa": 3.0, "grade": "B" },
+            { "no": 5, "subject": "Chemistry", "marks": 56, "gpa": 3.0, "grade": "B" }
+        ]
+    },
+    {
+        "rollNo": "133",
+        "regNo": "2024033",
+        "name": "Scarlett Walker",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 5.0,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 87, "gpa": 5.0, "grade": "A+" },
+            { "no": 2, "subject": "English", "marks": 90, "gpa": 5.0, "grade": "A+" },
+            { "no": 3, "subject": "Math", "marks": 86, "gpa": 5.0, "grade": "A+" },
+            { "no": 4, "subject": "Physics", "marks": 88, "gpa": 5.0, "grade": "A+" },
+            { "no": 5, "subject": "Chemistry", "marks": 84, "gpa": 5.0, "grade": "A+" }
+        ]
+    },
+    {
+        "rollNo": "134",
+        "regNo": "2024034",
+        "name": "Jack Young",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 3.8,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 67, "gpa": 3.5, "grade": "A-" },
+            { "no": 2, "subject": "English", "marks": 69, "gpa": 3.5, "grade": "A-" },
+            { "no": 3, "subject": "Math", "marks": 71, "gpa": 4.0, "grade": "A" },
+            { "no": 4, "subject": "Physics", "marks": 70, "gpa": 4.0, "grade": "A" },
+            { "no": 5, "subject": "Chemistry", "marks": 73, "gpa": 4.0, "grade": "A" }
+        ]
+    },
+    {
+        "rollNo": "135",
+        "regNo": "2024035",
+        "name": "Layla Hall",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 2.8,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 47, "gpa": 2.0, "grade": "C" },
+            { "no": 2, "subject": "English", "marks": 51, "gpa": 3.0, "grade": "B" },
+            { "no": 3, "subject": "Math", "marks": 54, "gpa": 3.0, "grade": "B" },
+            { "no": 4, "subject": "Physics", "marks": 49, "gpa": 2.0, "grade": "C" },
+            { "no": 5, "subject": "Chemistry", "marks": 57, "gpa": 3.0, "grade": "B" }
+        ]
+    },
+    {
+        "rollNo": "136",
+        "regNo": "2024036",
+        "name": "Matthew Allen",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 5.0,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 90, "gpa": 5.0, "grade": "A+" },
+            { "no": 2, "subject": "English", "marks": 86, "gpa": 5.0, "grade": "A+" },
+            { "no": 3, "subject": "Math", "marks": 92, "gpa": 5.0, "grade": "A+" },
+            { "no": 4, "subject": "Physics", "marks": 85, "gpa": 5.0, "grade": "A+" },
+            { "no": 5, "subject": "Chemistry", "marks": 89, "gpa": 5.0, "grade": "A+" }
+        ]
+    },
+    {
+        "rollNo": "137",
+        "regNo": "2024037",
+        "name": "Chloe Wright",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 4.2,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 72, "gpa": 4.0, "grade": "A" },
+            { "no": 2, "subject": "English", "marks": 76, "gpa": 4.0, "grade": "A" },
+            { "no": 3, "subject": "Math", "marks": 78, "gpa": 4.0, "grade": "A" },
+            { "no": 4, "subject": "Physics", "marks": 80, "gpa": 5.0, "grade": "A+" },
+            { "no": 5, "subject": "Chemistry", "marks": 75, "gpa": 4.0, "grade": "A" }
+        ]
+    },
+    {
+        "rollNo": "138",
+        "regNo": "2024038",
+        "name": "Luke King",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 3.2,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 58, "gpa": 3.0, "grade": "B" },
+            { "no": 2, "subject": "English", "marks": 61, "gpa": 3.5, "grade": "A-" },
+            { "no": 3, "subject": "Math", "marks": 55, "gpa": 3.0, "grade": "B" },
+            { "no": 4, "subject": "Physics", "marks": 63, "gpa": 3.5, "grade": "A-" },
+            { "no": 5, "subject": "Chemistry", "marks": 59, "gpa": 3.0, "grade": "B" }
+        ]
+    },
+    {
+        "rollNo": "139",
+        "regNo": "2024039",
+        "name": "Grace Scott",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 5.0,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 94, "gpa": 5.0, "grade": "A+" },
+            { "no": 2, "subject": "English", "marks": 92, "gpa": 5.0, "grade": "A+" },
+            { "no": 3, "subject": "Math", "marks": 90, "gpa": 5.0, "grade": "A+" },
+            { "no": 4, "subject": "Physics", "marks": 93, "gpa": 5.0, "grade": "A+" },
+            { "no": 5, "subject": "Chemistry", "marks": 88, "gpa": 5.0, "grade": "A+" }
+        ]
+    },
+    {
+        "rollNo": "140",
+        "regNo": "2024040",
+        "name": "Gabriel Green",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 4.0,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 74, "gpa": 4.0, "grade": "A" },
+            { "no": 2, "subject": "English", "marks": 71, "gpa": 4.0, "grade": "A" },
+            { "no": 3, "subject": "Math", "marks": 79, "gpa": 4.0, "grade": "A" },
+            { "no": 4, "subject": "Physics", "marks": 73, "gpa": 4.0, "grade": "A" },
+            { "no": 5, "subject": "Chemistry", "marks": 77, "gpa": 4.0, "grade": "A" }
+        ]
+    },
+    {
+        "rollNo": "141",
+        "regNo": "2024041",
+        "name": "Riley Baker",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 3.6,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 65, "gpa": 3.5, "grade": "A-" },
+            { "no": 2, "subject": "English", "marks": 63, "gpa": 3.5, "grade": "A-" },
+            { "no": 3, "subject": "Math", "marks": 68, "gpa": 3.5, "grade": "A-" },
+            { "no": 4, "subject": "Physics", "marks": 67, "gpa": 3.5, "grade": "A-" },
+            { "no": 5, "subject": "Chemistry", "marks": 69, "gpa": 3.5, "grade": "A-" }
+        ]
+    },
+    {
+        "rollNo": "142",
+        "regNo": "2024042",
+        "name": "Zoey Adams",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 5.0,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 88, "gpa": 5.0, "grade": "A+" },
+            { "no": 2, "subject": "English", "marks": 85, "gpa": 5.0, "grade": "A+" },
+            { "no": 3, "subject": "Math", "marks": 93, "gpa": 5.0, "grade": "A+" },
+            { "no": 4, "subject": "Physics", "marks": 86, "gpa": 5.0, "grade": "A+" },
+            { "no": 5, "subject": "Chemistry", "marks": 91, "gpa": 5.0, "grade": "A+" }
+        ]
+    },
+    {
+        "rollNo": "143",
+        "regNo": "2024043",
+        "name": "Isaac Nelson",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 3.0,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 52, "gpa": 3.0, "grade": "B" },
+            { "no": 2, "subject": "English", "marks": 50, "gpa": 3.0, "grade": "B" },
+            { "no": 3, "subject": "Math", "marks": 55, "gpa": 3.0, "grade": "B" },
+            { "no": 4, "subject": "Physics", "marks": 56, "gpa": 3.0, "grade": "B" },
+            { "no": 5, "subject": "Chemistry", "marks": 58, "gpa": 3.0, "grade": "B" }
+        ]
+    },
+    {
+        "rollNo": "144",
+        "regNo": "2024044",
+        "name": "Nora Hill",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 4.8,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 81, "gpa": 5.0, "grade": "A+" },
+            { "no": 2, "subject": "English", "marks": 80, "gpa": 5.0, "grade": "A+" },
+            { "no": 3, "subject": "Math", "marks": 82, "gpa": 5.0, "grade": "A+" },
+            { "no": 4, "subject": "Physics", "marks": 77, "gpa": 4.0, "grade": "A" },
+            { "no": 5, "subject": "Chemistry", "marks": 79, "gpa": 4.0, "grade": "A" }
+        ]
+    },
+    {
+        "rollNo": "145",
+        "regNo": "2024045",
+        "name": "Nathan Adams",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 3.9,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 68, "gpa": 3.5, "grade": "A-" },
+            { "no": 2, "subject": "English", "marks": 72, "gpa": 4.0, "grade": "A" },
+            { "no": 3, "subject": "Math", "marks": 75, "gpa": 4.0, "grade": "A" },
+            { "no": 4, "subject": "Physics", "marks": 71, "gpa": 4.0, "grade": "A" },
+            { "no": 5, "subject": "Chemistry", "marks": 70, "gpa": 4.0, "grade": "A" }
+        ]
+    },
+    {
+        "rollNo": "146",
+        "regNo": "2024046",
+        "name": "Maya Turner",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 2.6,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 44, "gpa": 2.0, "grade": "C" },
+            { "no": 2, "subject": "English", "marks": 48, "gpa": 2.0, "grade": "C" },
+            { "no": 3, "subject": "Math", "marks": 52, "gpa": 3.0, "grade": "B" },
+            { "no": 4, "subject": "Physics", "marks": 50, "gpa": 3.0, "grade": "B" },
+            { "no": 5, "subject": "Chemistry", "marks": 47, "gpa": 2.0, "grade": "C" }
+        ]
+    },
+    {
+        "rollNo": "147",
+        "regNo": "2024047",
+        "name": "Dylan Phillips",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 5.0,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 89, "gpa": 5.0, "grade": "A+" },
+            { "no": 2, "subject": "English", "marks": 87, "gpa": 5.0, "grade": "A+" },
+            { "no": 3, "subject": "Math", "marks": 91, "gpa": 5.0, "grade": "A+" },
+            { "no": 4, "subject": "Physics", "marks": 88, "gpa": 5.0, "grade": "A+" },
+            { "no": 5, "subject": "Chemistry", "marks": 92, "gpa": 5.0, "grade": "A+" }
+        ]
+    },
+    {
+        "rollNo": "148",
+        "regNo": "2024048",
+        "name": "Luna Parker",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 4.0,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 75, "gpa": 4.0, "grade": "A" },
+            { "no": 2, "subject": "English", "marks": 78, "gpa": 4.0, "grade": "A" },
+            { "no": 3, "subject": "Math", "marks": 76, "gpa": 4.0, "grade": "A" },
+            { "no": 4, "subject": "Physics", "marks": 74, "gpa": 4.0, "grade": "A" },
+            { "no": 5, "subject": "Chemistry", "marks": 72, "gpa": 4.0, "grade": "A" }
+        ]
+    },
+    {
+        "rollNo": "149",
+        "regNo": "2024049",
+        "name": "Carter Campbell",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 3.4,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 60, "gpa": 3.5, "grade": "A-" },
+            { "no": 2, "subject": "English", "marks": 58, "gpa": 3.0, "grade": "B" },
+            { "no": 3, "subject": "Math", "marks": 64, "gpa": 3.5, "grade": "A-" },
+            { "no": 4, "subject": "Physics", "marks": 61, "gpa": 3.5, "grade": "A-" },
+            { "no": 5, "subject": "Chemistry", "marks": 63, "gpa": 3.5, "grade": "A-" }
+        ]
+    },
+    {
+        "rollNo": "150",
+        "regNo": "2024050",
+        "name": "Violet Evans",
+        "className": "Class 10",
+        "address": "Dhaka, Bangladesh",
+        "exam": "Final Exam 2024",
+        "year": "2024",
+        "result": "Passed",
+        "gpa": 5.0,
+        "subjects": [
+            { "no": 1, "subject": "Bangla", "marks": 95, "gpa": 5.0, "grade": "A+" },
+            { "no": 2, "subject": "English", "marks": 97, "gpa": 5.0, "grade": "A+" },
+            { "no": 3, "subject": "Math", "marks": 96, "gpa": 5.0, "grade": "A+" },
+            { "no": 4, "subject": "Physics", "marks": 94, "gpa": 5.0, "grade": "A+" },
+            { "no": 5, "subject": "Chemistry", "marks": 98, "gpa": 5.0, "grade": "A+" }
+        ]
+    }
+];
+
+        // --- LOGIC SECTION ---
+        document.addEventListener("DOMContentLoaded", () => {
+            // DOM Elements
+            const rollInput = document.getElementById("roll-input");
+            const searchBtn = document.getElementById("search-btn");
+            const loadingState = document.getElementById("loading-state");
+            const errorState = document.getElementById("error-state");
+            const errorText = document.getElementById("error-text");
+            const resultContainer = document.getElementById("result-container");
+            const printBtn = document.getElementById("print-btn");
+            const downloadBtn = document.getElementById("download-btn");
+
+            // Check for URL parameter (e.g., ?roll=101)
+            const urlParams = new URLSearchParams(window.location.search);
+            const urlRoll = urlParams.get('roll');
+            
+            if (urlRoll) {
+                rollInput.value = urlRoll;
+                handleSearch(urlRoll);
+            }
+
+            // Event Listeners
+            searchBtn.addEventListener("click", () => {
+                handleSearch(rollInput.value.trim());
+            });
+
+            rollInput.addEventListener("keypress", (e) => {
+                if (e.key === "Enter") {
+                    handleSearch(rollInput.value.trim());
+                }
+            });
+
+            printBtn.addEventListener("click", () => {
+                window.print();
+            });
+
+            downloadBtn.addEventListener("click", generatePDF);
+
+            // Core Logic
+            function handleSearch(rollNumber) {
+                // Hide previous states
+                errorState.classList.add("hidden");
+                resultContainer.classList.add("hidden");
+                
+                if (!rollNumber) {
+                    showError("Please enter your roll number.");
+                    return;
+                }
+
+                loadingState.classList.remove("hidden");
+
+                // Simulate a slight network delay for better UX
+                setTimeout(() => {
+                    loadingState.classList.add("hidden");
+                    const student = results.find(s => s.rollNo === rollNumber);
+                    
+                    if (student) {
+                        renderResult(student);
+                    } else {
+                        showError("No result was found for this roll number. Please check and try again.");
+                    }
+                }, 500);
+            }
+
+            function showError(message) {
+                errorText.textContent = message;
+                errorState.classList.remove("hidden");
+            }
+
+            function renderResult(student) {
+                // Populate Profile
+                document.getElementById("student-name-title").textContent = student.name;
+                document.getElementById("info-name").textContent = student.name;
+                document.getElementById("info-class").textContent = student.className;
+                document.getElementById("info-roll").textContent = student.rollNo;
+                document.getElementById("info-reg").textContent = student.regNo;
+                document.getElementById("info-exam").textContent = student.exam;
+
+                // Populate Summary
+                document.getElementById("sum-roll").textContent = student.rollNo;
+                document.getElementById("sum-reg").textContent = student.regNo;
+                document.getElementById("sum-name").textContent = student.name;
+                document.getElementById("sum-class").textContent = student.className;
+                document.getElementById("sum-address").textContent = student.address || "—";
+                document.getElementById("sum-year").textContent = student.year;
+                document.getElementById("sum-gpa").textContent = student.gpa.toFixed(2);
+                
+                const resultEl = document.getElementById("sum-result");
+                resultEl.textContent = student.result;
+                resultEl.className = "highlight-result " + (student.result.toLowerCase() === "passed" ? "passed" : "failed");
+
+                // Populate Grade Sheet
+                const tbody = document.getElementById("grade-tbody");
+                tbody.innerHTML = ""; // Clear old data
+
+                student.subjects.forEach(sub => {
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td>${sub.no}</td>
+                        <td>${sub.subject}</td>
+                        <td>${sub.marks}</td>
+                        <td>${sub.gpa.toFixed(2)}</td>
+                        <td><strong>${sub.grade}</strong></td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                // Show Result
+                resultContainer.classList.remove("hidden");
+
+                // Play sound based on GPA
+                const yayAudio = new Audio("kids-saying-yay-sound-effect_3.mp3");
+                const sadAudio = new Audio("tum-dum-tedau.mp3");
+                if (student.gpa === 5.0) {
+                    yayAudio.play();
+                } else if (student.gpa <= 4.0) {
+                    sadAudio.play();
+                }
+            }
+
+            function generatePDF() {
+                const element = document.getElementById('result-content');
+                const opt = {
+                    margin: 1,
+                    filename: `Result_${rollInput.value.trim()}.pdf`,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2 },
+                    jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+                };
+                
+                const { jsPDF } = window.jspdf;
+                downloadBtn.textContent = "Generating...";
+                downloadBtn.disabled = true;
+
+                html2canvas(element, { scale: 2, useCORS: true }).then(canvas => {
+                    const imgData = canvas.toDataURL('image/png');
+                    const pdf = new jsPDF('p', 'mm', 'a4');
+                    const pdfWidth = pdf.internal.pageSize.getWidth();
+                    const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+                    
+                    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+                    pdf.save(opt.filename);
+                    
+                    downloadBtn.textContent = "Download Result";
+                    downloadBtn.disabled = false;
+                }).catch(err => {
+                    console.error("PDF generation failed", err);
+                    downloadBtn.textContent = "Download Result";
+                    downloadBtn.disabled = false;
+                });
+            }
+        });
+    </script>
+</body>
+</html>
